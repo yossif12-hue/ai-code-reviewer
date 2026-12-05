@@ -24,4 +24,8 @@ A deeper run sent 1,020 requests: 1,000 random payloads up to 10,000 characters 
 
 After the load tests, `/api/health`, `/api/languages`, the home page, and `/docs` continued to return HTTP 200.
 
+## Final real-source analysis and screenshots
+
+The final verification analyzed real files from this project through the running API: `app/main.py` returned a score of 94 with 2 quality findings, `app/analyzer/generic_analyzer.py` returned 14 findings, `frontend/app.js` returned 31 findings, and `scripts/intensive_test.py` returned 8 findings. A new dashboard screenshot and a new report screenshot were captured from the running interface while analyzing the real `app/main.py` file, then saved over the previous images in `docs/screenshots/`.
+
 `pip check` passed. Docker CLI was not installed in the test environment, so `docker build` could not be executed there. The Dockerfile is included and can be tested on a computer or CI runner with Docker installed.

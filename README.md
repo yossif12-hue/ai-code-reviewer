@@ -122,7 +122,7 @@ This tool does not execute uploaded code. It uses safe static analysis and does 
 
 ## Screenshots
 
-These screenshots were taken from a real running version of the application while analyzing realistic JavaScript code:
+These screenshots were taken from a real running version of the application while analyzing the real `app/main.py` source file:
 
 ![AI Code Reviewer dashboard](docs/screenshots/dashboard.webp)
 
