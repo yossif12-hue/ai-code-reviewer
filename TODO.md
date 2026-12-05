@@ -1,24 +1,20 @@
 # TODO — AI Code Reviewer
 
-- [x] بناء واجهة ويب ثنائية اللغة لتحرير أو رفع الكود وعرض النتائج.
-  - القبول: تم التحقق بصريًا من المحرر، رفع الملف، اختيار اللغة، زر التحليل، تبديل لغة الواجهة، ومسح النتائج.
-- [x] دعم لغات برمجة متعددة مع مساعدة عملية في الفهم والإصلاح.
-  - القبول: Python وJavaScript وTypeScript وJava وC/C++ وC# وGo وRust وPHP وRuby وKotlin وSwift وBash وSQL مدعومة عبر API والواجهة، مع قواعد مشتركة واضحة وحدود موثقة.
-- [x] اكتشاف الأخطاء وتصنيفها.
-  - القبول: تم اختبار الصياغة العامة، الأمان، الجودة، SQL الديناميكي، الأسرار، eval/exec، السجلات، الأقواس، TODO/FIXME، وقواعد Python العميقة.
-- [x] اقتراح تحسينات عملية قابلة للفهم.
-  - القبول: كل finding يعرض تفسيرًا واقتراح إصلاح، مع تنبيه أن التحليل لا يستبدل compiler/linter والاختبارات.
-- [x] تحليل التعليقات والـ docstrings باستخدام NLP خفيف.
-  - القبول: دعم `#` و`//` و`/* */` و`--` مع TODO/FIXME ومؤشر التوثيق واللغة التقريبية.
-- [x] توفير API وتوثيق شامل.
-  - القبول: README وAPI docs وملف أمثلة ومتطلبات وDockerfile وملف بيئي نموذجي ولقطات حقيقية موجودة.
-- [x] اختبار المشروع وإصلاح المشكلات.
-  - القبول: 11 اختبارًا ناجحًا، compileall وnode --check وHTTP ناجحة، وفحص أسرار وgit diff نظيفين.
-- [x] اختبار ضغط قوي.
-  - القبول: 300/300 طلب ناجح، 0 فشل، تزامن 20، نحو 391 طلب/ثانية، P50 24ms وP95 405.7ms.
-- [x] تنفيذ جولة اختبار ثانية أثقل وإصلاح المشكلات المكتشفة.
-  - القبول: تحليل ملفات Python وJavaScript كبيرة نسبيًا، اكتشاف SQL الديناميكي داخل Python/JavaScript، 12 اختبارًا ناجحًا، 300/300 طلب ناجح تحت الضغط، و100/100 طلب ناجح مع كود كبير. التفاصيل في `TEST_REPORT.md`.
-- [x] تنفيذ اختبار مكثف جدًا بعد الجولة الثانية.
-  - القبول: جميع اللغات الـ15، حالات الحدود، Unicode، 500 fuzz requests، ثم 1,020 طلبًا عشوائيًا وقريبًا من الحد الأقصى، 0 فشل غير متوقع، والخدمة ظلت سليمة بعد الضغط. Docker CLI غير متاح في بيئة الاختبار الحالية وتم توثيق ذلك.
-- [x] رفع النسخة المحدثة إلى المستودع العام.
-  - القبول: تم تنفيذ push إلى `yossif12-hue/ai-code-reviewer` بعد اكتمال الفحوص النهائية والتحقق من الفرع والـ commit عبر GitHub API.
+- [x] Build a bilingual web interface for editing or uploading source code and viewing results.
+  - Acceptance: The editor, file upload, language selector, analysis button, interface-language toggle, and clear action were verified visually.
+- [x] Support multiple programming languages with practical explanations and repair guidance.
+  - Acceptance: Python, JavaScript, TypeScript, Java, C/C++, C#, Go, Rust, PHP, Ruby, Kotlin, Swift, Bash, and SQL are available through the API and interface.
+- [x] Detect and classify code problems.
+  - Acceptance: Syntax, security, quality, dynamic SQL, embedded secrets, eval/exec, debug logs, delimiters, TODO/FIXME, and Python-specific AST rules were tested.
+- [x] Provide understandable improvement suggestions.
+  - Acceptance: Every finding includes a reason and suggested fix, with a clear note that static analysis does not replace tests or compilers.
+- [x] Analyze comments and documentation with lightweight NLP.
+  - Acceptance: `#`, `//`, `/* */`, and `--` comments are supported with TODO/FIXME counts, documentation score, and approximate language detection.
+- [x] Provide complete API and setup documentation.
+  - Acceptance: README, API docs, examples, requirements, Dockerfile, environment example, screenshots, and test report are included.
+- [x] Run the second heavy regression pass and fix discovered issues.
+  - Acceptance: Heavy Python and JavaScript fixtures detected dynamic SQL, 12 tests passed, and concurrent load tests completed without failures.
+- [x] Run the final intensive verification.
+  - Acceptance: All 15 languages, boundary cases, Unicode, 500 fuzz requests, 1,020 deeper random/near-limit requests, post-load health checks, and dependency checks passed.
+- [x] Upload the final version to the public GitHub repository.
+  - Acceptance: `yossif12-hue/ai-code-reviewer` contains the final verified version on `main`.

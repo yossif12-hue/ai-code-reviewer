@@ -1,27 +1,27 @@
-# تقرير الاختبار الثاني — Heavy Regression Pass
+# Final and Intensive Test Report
 
-تم اختبار النسخة المحدثة على عينتين واقعيتين نسبيًا من كود خدمات: `samples/complex_review.py` و`samples/complex_review.js`. العينتان تحتويان على دوال متعددة، قراءة قاعدة بيانات، JSON، أسرار مضمّنة، استعلام SQL ديناميكي، `eval`، سجلات تصحيح، تعليقات TODO/FIXME، وحالات استثناء متداخلة.
+## Heavy regression pass
 
-## ما تم اكتشافه وإصلاحه
+The project was tested with two realistic service-style fixtures: `samples/complex_review.py` and `samples/complex_review.js`. They include multiple functions, database access, JSON handling, embedded secrets, dynamic SQL, `eval`, debug logs, TODO/FIXME comments, and nested exception handling.
 
-الجولة الأولى من الاختبار الثقيل أظهرت أن المحلل يلتقط `eval` والأسرار وسجلات التصحيح، لكنه لا يلتقط تركيب SQL الديناميكي عندما يكون داخل Python أو JavaScript وليس في ملف SQL مستقل. أضيفت القاعدة `SEC005` لمكالمات `execute` و`executemany` و`executescript` في Python، ووسعت القاعدة `GEN007` لتلتقط SQL المركب ديناميكيًا في JavaScript وTypeScript واللغات العامة ذات النمط نفسه.
+The first heavy pass found that dynamic SQL was detected in standalone SQL input but not consistently when it appeared inside Python or JavaScript. This was fixed by adding `SEC005` for dynamic SQL passed to Python `execute`, `executemany`, and `executescript` calls, and by extending `GEN007` to detect dynamic SQL patterns in JavaScript, TypeScript, and other supported languages.
 
-## النتائج بعد الإصلاح
+After the fix:
 
-- `complex_review.py`: 5 findings، منها `SEC001`, `SEC004`, `SEC005`, و`QLT004`.
-- `complex_review.js`: 5 findings، منها `GEN003`, `GEN005`, `GEN006`, و`GEN007`.
-- اختبارات المشروع: **12 passed**.
-- `compileall` و`node --check`: ناجحان.
-- API للمدخلات الفارغة والكود الأكبر من 200,000 حرف واللغة غير المدعومة: يعيد 422 بشكل متوقع.
-- اختبار 300 طلب متزامنًا بحد أقصى 20: **300 نجاح، 0 فشل، 374 طلب/ثانية، P50 22.52ms، P95 453.6ms**.
-- اختبار 100 طلب يحتوي كل منها على كود Python كبير: **100 نجاح، 0 فشل، P95 989.53ms**.
+- `complex_review.py`: 5 findings, including `SEC001`, `SEC004`, `SEC005`, and `QLT004`.
+- `complex_review.js`: 5 findings, including `GEN003`, `GEN005`, `GEN006`, and `GEN007`.
+- Automated tests: **12 passed**.
+- Python compilation and JavaScript syntax checks: passed.
+- Empty input, unsupported language, and oversized input: correctly return HTTP 422.
+- 300 concurrent requests: **300 successful, 0 failed**.
+- 100 requests containing large Python code: **100 successful, 0 failed**.
 
-هذه النتائج تثبت أن النسخة لا تنهار مع كود أكبر أو ضغط متزامن، مع بقاء الحاجة إلى rate limiting ومراقبة عند النشر الإنتاجي.
+## Very intensive test
 
-## الاختبار المكثف جدًا
+The `scripts/intensive_test.py` tool tests all 15 supported languages, empty and unsupported input, the 200,000-character boundary, Arabic and emoji Unicode, 1,000-level nested delimiters, and 500 random fuzz payloads. The result was **0 failures**, with a P50 of about 84ms and a P95 of about 139ms.
 
-تم تشغيل `scripts/intensive_test.py` وشمل جميع اللغات الـ15، حالات فارغة وغير مدعومة، حد 200,000 حرف، Unicode عربي وemoji، أقواسًا متداخلة بعمق 1,000، و500 payload عشوائي. النتيجة: **0 فشل**، وP50 حوالي 84.07ms وP95 حوالي 139.26ms.
+A deeper run sent 1,020 requests: 1,000 random payloads up to 10,000 characters and 20 payloads close to the maximum input size. The result was **1,020/1,020 expected responses, 0 unexpected failures, about 163 requests per second, P50 229ms, P95 857ms, and a maximum latency of 985ms**.
 
-ثم شُغلت مرحلة أعمق بـ1,020 طلبًا: 1,000 payload عشوائي بحجم يصل إلى 10,000 حرف و20 payload قريب من الحد الأقصى. النتيجة: **1,020/1,020 استجابة ناجحة أو 422 متوقع، 0 فشل غير متوقع، حوالي 163 طلبًا/ثانية، P50 229.35ms، P95 857.01ms، وأقصى زمن 985.42ms**. بعد الضغط ظلت `/api/health` و`/api/languages` والواجهة الرئيسية تعيد 200.
+After the load tests, `/api/health`, `/api/languages`, the home page, and `/docs` continued to return HTTP 200.
 
-تم تشغيل `pip check` ونجح. لم يمكن تشغيل `docker build` لأن Docker CLI غير مثبت في بيئة الاختبار الحالية؛ Dockerfile موجود ومراجعته النصية سليمة، ويمكن تنفيذ build على جهاز أو CI يحتوي Docker.
+`pip check` passed. Docker CLI was not installed in the test environment, so `docker build` could not be executed there. The Dockerfile is included and can be tested on a computer or CI runner with Docker installed.

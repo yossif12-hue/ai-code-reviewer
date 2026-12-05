@@ -1,65 +1,145 @@
 # AI Code Reviewer
 
-أداة ويب لمراجعة الأكواد تساعد المطور على فهم الأخطاء وتحسينها. تحتوي على محلل Python عميق باستخدام AST، ومحلل متعدد اللغات قابل للتوسعة للغات JavaScript وTypeScript وJava وC وC++ وC# وGo وRust وPHP وRuby وKotlin وSwift وBash وSQL. لا ينفّذ التطبيق الكود المرفوع؛ بل يعطي مؤشرات ساكنة واقتراحات قابلة للفهم.
+AI Code Reviewer is a practical static code analysis tool that helps developers understand problems in their source code. It includes a deep Python analyzer and a cross-language analyzer for JavaScript, TypeScript, Java, C, C++, C#, Go, Rust, PHP, Ruby, Kotlin, Swift, Bash, and SQL.
 
-## ماذا يستطيع النظام؟
+## Six-line project description
 
-يمكن للمستخدم اختيار اللغة أو رفع ملف، ثم الحصول على درجة جودة، رقم السطر، شدة المشكلة، تصنيفها، تفسيرها، واقتراح إصلاح. يدعم الإصدار الحالي تحليل الصياغة العامة، الأسرار المضمّنة، `eval/exec`، SQL الديناميكي، سجلات التصحيح، الأقواس غير المتوازنة، الأسطر الطويلة، وTODO/FIXME عبر اللغات. Python لديه قواعد أعمق تشمل AST ومقارنات `is` و`except` العام والدوال الطويلة ومخاطر النظام.
+1. Analyze source code and explain common problems in simple language.
+2. Detect security, syntax, quality, performance, and documentation issues.
+3. Show the exact line, severity, reason, and a suggested improvement.
+4. Review Python deeply with AST-based rules and review other languages with portable rules.
+5. Analyze comments, docstrings, TODO items, and FIXME items.
+6. Provide a simple bilingual web interface, API, tests, screenshots, and Docker support.
 
-تحليل التعليقات يعمل مع `#` و`//` و`/* */` و`--`، ويعرض عدد التعليقات وTODO/FIXME ومؤشر التوثيق واللغة التقريبية. يمكن استخدام النتائج لمساعدة الشخص في الإصلاح، لكنها لا تدّعي أنها compiler أو linter كامل لكل لغة.
+## Main features
 
-## لقطات شاشة حقيقية
+- Python AST analysis for deeper Python-specific findings.
+- Multi-language selection from the web interface.
+- File upload for common source-code extensions.
+- Security checks for `eval`, `exec`, embedded secrets, command execution, and dynamic SQL patterns.
+- Quality checks for long lines, debug logs, broad exception handling, TODO/FIXME notes, and large functions.
+- Comment and documentation insights for `#`, `//`, `/* */`, and `--` comments.
+- Quality score from 0 to 100.
+- Clear findings with category, severity, line number, explanation, and suggested fix.
+- FastAPI backend with OpenAPI documentation.
+- Automated tests, fuzz tests, boundary tests, load tests, and real screenshots.
 
-الصور التالية مأخوذة من تشغيل فعلي للواجهة وتحليل كود حقيقي من أمثلة المشروع، وليست صورًا مولّدة أو بيانات وهمية:
+## Simple computer installation
 
-![واجهة Signal Console](docs/screenshots/dashboard.webp)
+### Step 1: Install Python
 
-![تقرير التحليل](docs/screenshots/report.webp)
+Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/). During Windows installation, enable **Add Python to PATH**.
 
-## التشغيل المحلي
+### Step 2: Install Git
 
-يتطلب المشروع Python 3.11 أو أحدث:
+Install Git from [git-scm.com](https://git-scm.com/downloads).
+
+### Step 3: Download the project
+
+Open Terminal on macOS/Linux or PowerShell on Windows and run:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate       # Windows: .venv\\Scripts\\activate
-pip install -r requirements.txt
+git clone https://github.com/yossif12-hue/ai-code-reviewer.git
+cd ai-code-reviewer
+```
+
+### Step 4: Create a virtual environment
+
+macOS/Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### Step 5: Install the requirements
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### Step 6: Start the application
+
+```bash
 uvicorn app.main:app --reload --port 3000
 ```
 
-افتح `http://127.0.0.1:3000`. توثيق OpenAPI متاح في `/docs`، وفحص الصحة في `/api/health`، وقائمة اللغات في `/api/languages`.
+Open this address in your browser:
+
+```text
+http://127.0.0.1:3000
+```
+
+Keep the terminal open while using the application. Press `Ctrl+C` to stop the server.
+
+## API and documentation
+
+- Web application: `http://127.0.0.1:3000`
+- API documentation: `http://127.0.0.1:3000/docs`
+- Health check: `http://127.0.0.1:3000/api/health`
+- Supported languages: `http://127.0.0.1:3000/api/languages`
+- Analysis endpoint: `POST /api/analyze`
+
+Example request:
+
+```json
+{
+  "code": "const value = eval(input);",
+  "language": "javascript",
+  "filename": "service.js"
+}
+```
+
+## Run the tests
+
+```bash
+pytest -q
+python scripts/intensive_test.py
+python scripts/stress_test.py --requests 100 --concurrency 10
+```
+
+The project has been tested with unit tests, API tests, heavy code fixtures, fuzzing, Unicode input, boundary sizes, concurrent requests, and post-load health checks. The full report is available in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Docker
+
+If Docker is installed on your computer:
 
 ```bash
 docker build -t ai-code-reviewer .
 docker run --rm -p 3000:3000 ai-code-reviewer
 ```
 
-## API
+## Important limitations
 
-`POST /api/analyze` يقبل:
+This tool does not execute uploaded code. It uses safe static analysis and does not replace a compiler, language-specific linter, security scanner, or automated tests. The Python analyzer has the deepest language-specific rules. Other languages use portable rules that are useful for common issues, but complete understanding of every framework and language feature requires the original compiler, linter, project context, and tests.
 
-```json
-{"code":"const value = eval(input);", "language":"javascript", "filename":"service.js"}
+## Screenshots
+
+These screenshots were taken from a real running version of the application while analyzing realistic JavaScript code:
+
+![AI Code Reviewer dashboard](docs/screenshots/dashboard.webp)
+
+![AI Code Reviewer report](docs/screenshots/report.webp)
+
+## Project structure
+
+```text
+app/                  FastAPI application and analysis engine
+app/analyzer/         Python and cross-language analyzers
+frontend/             Web interface
+samples/              Realistic review fixtures
+tests/                Unit, API, and multi-language tests
+scripts/              Stress and intensive test tools
+docs/screenshots/     Real interface screenshots
 ```
 
-الاستجابة تحتوي `score`, `findings`, `comment_insights`, `summary`, و`duration_ms`. الحد الأقصى لحجم الكود 200,000 حرف. اللغات المدعومة موجودة في `GET /api/languages`، ويمكن إرسال aliases مثل `js`, `ts`, `py`, `go`, و`c++`.
+## Contributors
 
-## الاختبارات واختبار الضغط
-
-```bash
-pytest -q
-python scripts/stress_test.py --requests 100 --concurrency 10
-python scripts/intensive_test.py
-```
-
-الجولة الثقيلة الثانية تستخدم `samples/complex_review.py` و`samples/complex_review.js` وتتحقق من SQL الديناميكي و`eval` والأسرار والتعليقات المتداخلة. اختبار `intensive_test.py` يضيف fuzzing وUnicode وحدود الحجم وجميع اللغات. سجل النتائج الكامل موجود في [TEST_REPORT.md](TEST_REPORT.md). آخر جولة حققت 12 اختبارًا ناجحًا، و300/300 طلب ناجح بضغط متزامن، و100/100 طلب ناجح مع كود Python كبير، و1,020 طلبًا عشوائيًا/قريبًا من الحد بدون فشل غير متوقع. اختبار الضغط محلي ومحدود؛ يقيس استجابة API ولا يمثل قدرة نشر إنتاجية أو حماية من إساءة الاستخدام. قبل النشر الحقيقي أضف rate limiting ومصادقة ومراقبة، وشغّل compiler/linter الأصلي لكل لغة في بيئة معزولة إذا أردت تحققًا نحويًا كاملًا.
-
-## البنية
-
-`app/analyzer/python_analyzer.py` يحتوي قواعد AST، و`app/analyzer/generic_analyzer.py` يحتوي قواعد cross-language، و`app/analyzer/nlp.py` يحلل التعليقات، و`app/analyzer/engine.py` ينسق النتائج. `frontend/` يحتوي واجهة Signal Console، و`samples/` أمثلة، و`tests/` اختبارات الوحدة والـ API واللغات المتعددة.
-
-## الأمان والحدود
-
-لا ينفذ التطبيق الكود المرسل ولا يحتاج إلى مفاتيح خارجية. القواعد heuristic وليست إثباتًا لغياب الثغرات. لا ترفع أسرارًا حقيقية. إضافة دعم لغة جديدة تعني إضافة قواعدها واختباراتها؛ لا توجد أداة ساكنة واحدة تستطيع فهم كل framework أو semantics في كل لغة بنسبة 100% بدون compiler وcontext واختبارات خاصة باللغة.
+- yossif12-hue

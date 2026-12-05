@@ -1,44 +1,38 @@
-# AI Code Reviewer — خطة التنفيذ والتصميم
+# AI Code Reviewer — Implementation Plan
 
-## التنفيذ
-- **Backend:** FastAPI مع نقاط `POST /api/analyze` و`GET /api/health` و`GET /api/languages` وواجهة ثابتة من `frontend/`.
-- **محلل Python:** `ast` و`tokenize` لاكتشاف أخطاء الصياغة، الأخطاء المنطقية المحتملة، مخاطر الأمان، الأداء وجودة الكود.
-- **محلل متعدد اللغات:** قواعد cross-language قابلة للتوسعة للغات JavaScript وTypeScript وJava وC وC++ وC# وGo وRust وPHP وRuby وKotlin وSwift وBash وSQL، تشمل الأقواس غير المتوازنة والأسرار وeval/exec وSQL الديناميكي وTODO والسجلات والأسطر الطويلة.
-- **NLP خفيف:** تحليل التعليقات والـ docstrings، اللغة، كثافة التعليقات، TODO/FIXME، ومؤشرات الوضوح.
-- **حدود واضحة:** المحلل العام يساعد ويفسر ولا يدّعي استبدال compiler/linter؛ التحقق الكامل لكل لغة يحتاج أدواتها الأصلية وبيئة معزولة واختبارات خاصة.
-- **الجودة:** نماذج Pydantic، حد لحجم الكود، اختبارات وحدة وAPI ومتعددة اللغات، وفحص ضغط مضمّن.
+## Implementation
 
-## التصميم — Signal Console
-- **Design Movement:** لوحات مراقبة الأنظمة + محررات الأكواد الاحترافية.
-- **Core Principles:** وضوح بصري عالٍ، مؤشرات دلالية، كثافة معلومات منظمة، واستجابة سريعة.
-- **Color Philosophy:** خلفية خضراء-سوداء عميقة للتركيز، كهرماني للتنبيه، سماوي للمعلومات، وألوان نجاح/خطر لا تعتمد على اللون وحده.
-- **Layout Paradigm:** شريط علوي مختصر، مساحة عمل مقسمة إلى محرر ونتائج، وتدفق رأسي للتفاصيل بدل شبكة بطاقات متساوية.
-- **Signature Elements:** خط مؤشر أخطاء على جانب المحرر، شريط جودة دائري، وبطاقات نتائج ذات شريط تصنيف.
-- **Interaction Philosophy:** اختيار اللغة والأمثلة الحقيقية قبل التحليل، وكل نتيجة تعرض رقم السطر والسبب والإصلاح.
-- **Animation:** انتقالات قصيرة 160ms، نبض خفيف لمؤشر التحليل، ولا توجد حركة مشتتة.
-- **Typography System:** Cairo للعربية وIBM Plex Mono للكود والمؤشرات.
-- **Brand Essence:** مراجع كود عملي يساعد المطور على فهم المشكلة وإصلاحها بسرعة. الشخصية: دقيق، هادئ، مفيد.
-- **Brand Voice:** العناوين مباشرة مثل «اعرف أين تكمن المشكلة» و«تحليل قابل للتنفيذ، لا ضوضاء».
-- **Wordmark & Logo:** قوس AST متصل بعلامة تحقق صغيرة داخل مربع مستدير.
-- **Signature Brand Color:** `#F59E0B` كهرماني Signal Amber.
+- **Backend:** FastAPI with `POST /api/analyze`, `GET /api/health`, `GET /api/languages`, and a static frontend.
+- **Python analyzer:** AST and tokenize rules for syntax, logic, security, performance, and code quality findings.
+- **Multi-language analyzer:** Portable rules for JavaScript, TypeScript, Java, C, C++, C#, Go, Rust, PHP, Ruby, Kotlin, Swift, Bash, and SQL.
+- **Lightweight NLP:** Comment and docstring counts, approximate comment language, TODO/FIXME detection, and documentation score.
+- **Safety boundary:** The analyzer reads code but never executes uploaded code. Language-specific compilers and linters are still recommended for complete validation.
+- **Quality:** Pydantic validation, a 200,000-character input limit, unit/API/multi-language tests, fuzz tests, and load tests.
 
-## البنية
+## Design — Signal Console
+
+- **Design movement:** System-monitoring dashboards combined with professional code editors.
+- **Core principles:** High visual clarity, semantic indicators, organized information density, and fast feedback.
+- **Color philosophy:** Deep green-black surfaces for focus, amber for warnings, cyan for information, and semantic colors that do not rely on color alone.
+- **Layout paradigm:** A compact top bar, a split editor/results workspace, and a vertical detail flow instead of equal dashboard cards.
+- **Signature elements:** A line-number gutter, a circular quality score, and findings with category accents.
+- **Interaction philosophy:** The user selects a language and example before analysis; every finding shows a line, reason, and suggested action.
+- **Animation:** Short 160ms transitions and a subtle analysis pulse without distracting motion.
+- **Typography:** Cairo for Arabic UI text and IBM Plex Mono for code and metrics.
+- **Brand essence:** A practical code reviewer that helps developers understand and fix problems quickly. Personality: precise, calm, helpful.
+- **Brand voice:** Direct phrases such as “Find the problem” and “Actionable analysis, less noise.”
+- **Wordmark and logo:** An AST bracket connected to a small check mark inside a rounded square.
+- **Signature color:** `#F59E0B` Signal Amber.
+
+## Structure
+
 ```text
-app/
-  main.py              # FastAPI app and static serving
-  models.py            # Request/response contracts and language aliases
-  analyzer/
-    engine.py          # orchestration by language
-    python_analyzer.py # AST/tokenize rules
-    generic_analyzer.py# cross-language rules
-    nlp.py             # comments/docstrings analysis
-frontend/
-  index.html app.js styles.css
-public/manus-routes.json
-samples/
-docs/screenshots/
-tests/
-  test_analyzer.py test_api.py test_multilanguage.py
-scripts/stress_test.py
-Dockerfile requirements.txt README.md .env.example
+app/                  FastAPI application and analysis engine
+app/analyzer/         Python and cross-language analyzers
+frontend/             Web interface
+public/               Route manifest
+samples/              Review fixtures
+docs/screenshots/     Real interface screenshots
+tests/                Unit, API, and language tests
+scripts/              Stress and intensive test tools
 ```
