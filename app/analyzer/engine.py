@@ -7,14 +7,29 @@ from collections import Counter
 from .python_analyzer import analyze_tree, RawFinding as PythonFinding
 from .generic_analyzer import analyze_generic, RawFinding as GenericFinding
 from .nlp import analyze_comments
+from ..models import SUPPORTED_LANGUAGES  # noqa: F401  (single source of truth, re-exported)
 
 WEIGHTS = {"critical": 25, "high": 15, "medium": 8, "low": 3, "info": 1}
-SUPPORTED_LANGUAGES = {"python", "javascript", "typescript", "java", "c", "cpp", "csharp", "go", "rust", "php", "ruby", "kotlin", "swift", "bash", "sql"}
 
 def _not_code_finding(language: str):
     message = f"The input does not look like valid {language} source code. It may be plain text or an incomplete snippet."
     suggestion = "Select the correct language and provide a complete code snippet with its surrounding context."
     return GenericFinding("GEN000", "quality", "high", 1, 1, "Input is not recognizable as code", message, suggestion)
+
+
+_PYTHON_HINT = re.compile(
+    r"[=()\[\]{}]"
+    r"|^\s*(?:def|class)\s+\w+"
+    r"|^\s*(?:if|elif|while|for|with|except)\b.*:\s*$"
+    r"|^\s*(?:try|else|finally)\s*:"
+    r"|^\s*from\s+[\w.]+\s+import\b|^\s*import\s+[\w.]+\s*$",
+    re.M,
+)
+
+
+def _python_text_looks_like_code(code: str) -> bool:
+    """For text that is *not* valid Python: is it broken code, or just prose?"""
+    return bool(_PYTHON_HINT.search(code))
 
 
 def _looks_like_code(code: str, language: str, tree) -> bool:
@@ -54,16 +69,24 @@ def analyze_code(code: str, filename: str = "snippet.py", language: str = "pytho
     started = time.perf_counter()
     findings = []
     tree = None
+    unparsable_prose = False
     if language == "python":
         try:
             tree = ast.parse(code, filename=filename)
-        except SyntaxError as exc:
-            findings.append(PythonFinding("SYN001", "syntax", "critical", exc.lineno or 1, exc.offset or 1, "خطأ في صياغة Python", exc.msg or "خطأ في بناء الصياغة", "راجع القوس أو النقطتين أو المسافة البادئة في السطر المشار إليه."))
+        except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
+            if _python_text_looks_like_code(code):
+                line = getattr(exc, "lineno", None) or 1
+                column = getattr(exc, "offset", None) or 1
+                message = getattr(exc, "msg", None) or "خطأ في بناء الصياغة"
+                findings.append(PythonFinding("SYN001", "syntax", "critical", line, column, "خطأ في صياغة Python", message, "راجع القوس أو النقطتين أو المسافة البادئة في السطر المشار إليه."))
+            else:
+                unparsable_prose = True  # prose, not broken code: report GEN000 only
         if tree is not None:
             findings.extend(analyze_tree(tree, code))
     else:
         findings = analyze_generic(code, language)
-    if not _looks_like_code(code, language, tree):
+    broken_python = language == "python" and tree is None and not unparsable_prose  # SYN001 already explains it
+    if unparsable_prose or (not broken_python and not _looks_like_code(code, language, tree)):
         findings.insert(0, _not_code_finding(language))
     insights = analyze_comments(code, tree, language)
     penalty = sum(WEIGHTS.get(item.severity, 1) for item in findings)

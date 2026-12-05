@@ -21,6 +21,10 @@ AI Code Reviewer is a practical static code analysis tool that helps developers 
 - Comment and documentation insights for `#`, `//`, `/* */`, and `--` comments.
 - Quality score from 0 to 100.
 - Input validation rejects empty, plain-text, and incomplete snippets with finding `GEN000` and score `0` instead of reporting them as perfect code.
+- A lightweight scanner (`app/analyzer/scanner.py`) separates code from strings, comments and JS regex literals, so brackets or keywords inside them no longer cause false positives.
+- Extra Python security rules: `shell=True` (`SEC006`), unsafe deserialization such as `pickle` / `yaml.load` (`SEC007`), weak hashes (`SEC008`), disabled TLS verification (`SEC009`), mutable default arguments (`PY003`); secrets are also found in dicts, attributes and keyword arguments, and `async def` is analyzed like `def`.
+- Extra cross-language rules: unsafe HTML sinks in JS/TS (`GEN009`) and shell execution in PHP/C/C++/Ruby (`GEN010`).
+- A genuine Python syntax error is reported as `SYN001` with a real score; only prose / non-code text gets `GEN000` and score `0`.
 - Clear findings with category, severity, line number, explanation, and suggested fix.
 - FastAPI backend with OpenAPI documentation.
 - Automated tests, fuzz tests, boundary tests, load tests, and real screenshots.
@@ -146,3 +150,12 @@ docs/screenshots/     Real interface screenshots
 ## Contributors
 
 - yossif12-hue
+
+## Configuration (environment variables)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CORS_ORIGINS` | empty (same-origin only) | Comma-separated origins allowed to call the API, or `*`. |
+| `RATE_LIMIT_PER_MINUTE` | `0` (off) | Per-IP limit for `POST /api/analyze`; over the limit returns HTTP 429. |
+
+Rule-based static analysis is not a compiler or a security audit: keep running your language's linter and tests.

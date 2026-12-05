@@ -2,24 +2,15 @@ from __future__ import annotations
 
 import ast
 import re
-import tokenize
-from io import StringIO
+
+from .scanner import scan
 
 
 def analyze_comments(code: str, tree=None, language: str = "python") -> dict:
     comments: list[str] = []
     todos = fixmes = 0
-    if language in {"python", "ruby", "bash", "yaml"}:
-        try:
-            for token in tokenize.generate_tokens(StringIO(code).readline):
-                if token.type == tokenize.COMMENT:
-                    comments.append(token.string.lstrip("# ").strip())
-        except (IndentationError, tokenize.TokenError):
-            comments = re.findall(r"#([^\n]*)", code)
-    else:
-        comments = [x.strip() for x in re.findall(r"//([^\n]*)|/\*([\s\S]*?)\*/", code) for x in x if x.strip()]
-        if language == "sql":
-            comments += [x.strip() for x in re.findall(r"--([^\n]*)", code)]
+    # Strings that contain "#" or "//" (URLs, docstrings) are not comments; the scanner knows that.
+    comments = [text.strip() for _, text in scan(code, language).comments if text.strip()]
     todos = sum(bool(re.search(r"\bTODO\b", item, re.I)) for item in comments)
     fixmes = sum(bool(re.search(r"\bFIXME\b", item, re.I)) for item in comments)
     docstrings = 0

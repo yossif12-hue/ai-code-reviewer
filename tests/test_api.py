@@ -30,8 +30,6 @@ def test_languages_endpoint():
     assert {"python", "javascript", "rust", "sql"}.issubset(response.json()["languages"])
 
 
-def test_serves_home_and_routes():
+def test_serves_home():
     assert client.get("/").status_code == 200
-    routes = client.get("/manus-routes.json")
-    assert routes.status_code == 200
-    assert routes.json()["routes"][0]["path"] == "/"
+    assert client.get("/manus-routes.json").status_code == 404

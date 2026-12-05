@@ -28,9 +28,8 @@
 
 ```text
 app/                  FastAPI application and analysis engine
-app/analyzer/         Python and cross-language analyzers
+app/analyzer/         Python and cross-language analyzers + lexical scanner
 frontend/             Web interface
-public/               Route manifest
 samples/              Review fixtures
 docs/screenshots/     Real interface screenshots
 tests/                Unit, API, and language tests
