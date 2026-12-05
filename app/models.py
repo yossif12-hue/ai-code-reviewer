@@ -5,6 +5,8 @@ from pydantic import BaseModel, Field, field_validator
 
 Severity = Literal["critical", "high", "medium", "low", "info"]
 Category = Literal["syntax", "logic", "security", "performance", "quality", "documentation"]
+SUPPORTED_LANGUAGES = {"python", "javascript", "typescript", "java", "c", "cpp", "csharp", "go", "rust", "php", "ruby", "kotlin", "swift", "bash", "sql"}
+ALIASES = {"py":"python", "js":"javascript", "ts":"typescript", "c++":"cpp", "cc":"cpp", "cs":"csharp", "golang":"go", "sh":"bash"}
 
 class AnalyzeRequest(BaseModel):
     code: str = Field(..., min_length=1, max_length=200_000)
@@ -14,10 +16,10 @@ class AnalyzeRequest(BaseModel):
     @field_validator("language")
     @classmethod
     def supported_language(cls, value: str) -> str:
-        value = value.lower().strip()
-        if value not in {"python", "py"}:
-            raise ValueError("الإصدار الحالي يدعم Python فقط")
-        return "python"
+        value = ALIASES.get(value.lower().strip(), value.lower().strip())
+        if value not in SUPPORTED_LANGUAGES:
+            raise ValueError(f"اللغة غير مدعومة حاليًا. اللغات المتاحة: {', '.join(sorted(SUPPORTED_LANGUAGES))}")
+        return value
 
 class Finding(BaseModel):
     rule_id: str

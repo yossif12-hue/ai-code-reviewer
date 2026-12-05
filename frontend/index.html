@@ -18,9 +18,9 @@
     <section class="hero"><div><p class="eyebrow">PYTHON STATIC ANALYSIS / NLP INSIGHTS</p><h1>اعرف أين تكمن المشكلة.</h1><p class="hero-copy">حلّل الكود، افهم سبب الخطأ، واحصل على خطوة عملية لإصلاحه — بدون ضوضاء.</p></div><div class="hero-badge"><span>REV</span><strong>1.0</strong><small>analysis engine</small></div></section>
     <section class="workspace">
       <div class="panel editor-panel">
-        <div class="panel-head"><div><span class="panel-kicker">INPUT</span><h2>مساحة الكود</h2></div><div class="head-actions"><label class="file-btn">رفع ملف<input id="fileInput" type="file" accept=".py,.txt" hidden></label><button id="sampleBtn" class="ghost-btn">مثال</button></div></div>
+        <div class="panel-head"><div><span class="panel-kicker">INPUT</span><h2>مساحة الكود</h2></div><div class="head-actions"><select id="languageSelect" class="language-select" aria-label="لغة البرمجة"><option value="python">Python</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="java">Java</option><option value="cpp">C++</option><option value="csharp">C#</option><option value="go">Go</option><option value="rust">Rust</option><option value="php">PHP</option><option value="ruby">Ruby</option><option value="kotlin">Kotlin</option><option value="swift">Swift</option><option value="bash">Bash</option><option value="sql">SQL</option></select><label class="file-btn">رفع ملف<input id="fileInput" type="file" accept=".py,.js,.ts,.java,.c,.cpp,.go,.rs,.php,.rb,.kt,.swift,.sh,.sql,.txt" hidden></label><button id="sampleBtn" class="ghost-btn">مثال حقيقي</button></div></div>
         <div class="editor-wrap"><div class="line-gutter" id="lineGutter">1</div><textarea id="codeInput" spellcheck="false" aria-label="Python code editor"></textarea></div>
-        <div class="editor-foot"><span id="lineCount">0 سطر</span><span>Python / UTF-8</span></div>
+        <div class="editor-foot"><span id="lineCount">0 سطر</span><span id="editorLanguage">Python / UTF-8</span></div>
         <button id="analyzeBtn" class="primary-btn"><span>حلّل الكود</span><span class="arrow">←</span></button>
       </div>
       <div class="panel results-panel">

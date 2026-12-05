@@ -20,7 +20,14 @@ def test_analyze_endpoint():
 
 def test_rejects_unsupported_language():
     response = client.post("/api/analyze", json={"code": "console.log(1)", "language": "javascript"})
-    assert response.status_code == 422
+    assert response.status_code == 200
+    assert response.json()["language"] == "javascript"
+
+
+def test_languages_endpoint():
+    response = client.get("/api/languages")
+    assert response.status_code == 200
+    assert {"python", "javascript", "rust", "sql"}.issubset(response.json()["languages"])
 
 
 def test_serves_home_and_routes():
