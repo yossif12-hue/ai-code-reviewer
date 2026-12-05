@@ -45,6 +45,8 @@ def analyze_generic(code: str, language: str) -> list[RawFinding]:
             findings.append(_finding("GEN006", "quality", "low", line_no, 1, "أثر تصحيح متروك", "طباعة السجلات قد تكشف تفاصيل أو تلوث مخرجات الإنتاج.", "استخدم logger مضبوط المستوى واحذف سجلات التصحيح قبل النشر."))
         if language == "sql" and re.search(r"(select|update|delete).*\+|\+.*(select|where)", line, re.I):
             findings.append(_finding("GEN007", "security", "high", line_no, 1, "تركيب SQL ديناميكي", "ضم مدخلات إلى SQL قد يسبب SQL injection.", "استخدم prepared statements أو parameterized queries."))
+        if language != "sql" and re.search(r"(?:select|insert|update|delete|from|where)[^\n]*(?:\+|\$\{|\.format\(|concat\s*\()", line, re.I):
+            findings.append(_finding("GEN007", "security", "high", line_no, 1, "تركيب SQL ديناميكي", "ضم مدخلات إلى SQL قد يسبب SQL injection.", "استخدم prepared statements أو parameterized queries."))
     if stack:
         char, line, col = stack[-1]
         findings.append(_finding("GEN008", "syntax", "high", line, col, "قوس غير مغلق", f"القوس {char} لم يُغلق.", "أغلق القوس وشغّل compiler/linter الخاص بلغة {extension_name}."))

@@ -32,6 +32,10 @@ def analyze_tree(tree: ast.AST, code: str) -> list[RawFinding]:
             findings.append(finding("SEC002", "security", "high", node, "استخدام exec", "تنفيذ كود ديناميكي يصعّب التدقيق وقد يسبب ثغرة.", "أعد تصميم التدفق باستخدام دوال أو أوامر مسموحة صراحة."))
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {"system", "popen"}:
             findings.append(finding("SEC003", "security", "high", node, "استدعاء أوامر النظام", "تمرير مدخلات المستخدم إلى أوامر النظام قد يؤدي إلى command injection.", "استخدم subprocess بقائمة معاملات ثابتة وتحقق من المدخلات."))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {"execute", "executemany", "executescript"} and node.args:
+            query = node.args[0]
+            if isinstance(query, (ast.BinOp, ast.JoinedStr, ast.Call)):
+                findings.append(finding("SEC005", "security", "high", node, "استعلام SQL ديناميكي", "تركيب استعلام SQL من أجزاء أو قيم ديناميكية قد يسبب SQL injection.", "استخدم parameterized queries أو prepared statements بدل تركيب النص."))
         if isinstance(node, ast.Compare):
             for op in node.ops:
                 if isinstance(op, (ast.Is, ast.IsNot)) and any(isinstance(c, ast.Constant) and isinstance(c.value, (str, int, float, bool)) for c in node.comparators):
