@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="AI Code Reviewer لتحليل كود Python واكتشاف الأخطاء واقتراح التحسينات." />
+  <title>AI Code Reviewer — Signal Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">⌁✓</span><div><strong>AI Code Reviewer</strong><small>Signal Console</small></div></div>
+    <div class="top-actions"><span class="status-dot"></span><span id="serviceStatus">جاهز للتحليل</span><button id="langToggle" class="ghost-btn">EN</button></div>
+  </header>
+  <main class="shell">
+    <section class="hero"><div><p class="eyebrow">PYTHON STATIC ANALYSIS / NLP INSIGHTS</p><h1>اعرف أين تكمن المشكلة.</h1><p class="hero-copy">حلّل الكود، افهم سبب الخطأ، واحصل على خطوة عملية لإصلاحه — بدون ضوضاء.</p></div><div class="hero-badge"><span>REV</span><strong>1.0</strong><small>analysis engine</small></div></section>
+    <section class="workspace">
+      <div class="panel editor-panel">
+        <div class="panel-head"><div><span class="panel-kicker">INPUT</span><h2>مساحة الكود</h2></div><div class="head-actions"><label class="file-btn">رفع ملف<input id="fileInput" type="file" accept=".py,.txt" hidden></label><button id="sampleBtn" class="ghost-btn">مثال</button></div></div>
+        <div class="editor-wrap"><div class="line-gutter" id="lineGutter">1</div><textarea id="codeInput" spellcheck="false" aria-label="Python code editor"></textarea></div>
+        <div class="editor-foot"><span id="lineCount">0 سطر</span><span>Python / UTF-8</span></div>
+        <button id="analyzeBtn" class="primary-btn"><span>حلّل الكود</span><span class="arrow">←</span></button>
+      </div>
+      <div class="panel results-panel">
+        <div class="panel-head"><div><span class="panel-kicker">OUTPUT</span><h2>تقرير المراجعة</h2></div><button id="clearBtn" class="ghost-btn">مسح</button></div>
+        <div id="emptyState" class="empty-state"><div class="empty-icon">⌘</div><h3>التقرير سيظهر هنا</h3><p>أدخل كود Python واضغط «حلّل الكود» لبدء المراجعة.</p></div>
+        <div id="report" class="report hidden">
+          <div class="score-row"><div class="score-ring"><strong id="score">—</strong><span>/100</span></div><div><span class="panel-kicker">QUALITY SIGNAL</span><h3 id="summary">—</h3><p id="meta">—</p></div></div>
+          <div id="findingStats" class="stat-strip"></div>
+          <div class="section-label"><span>الملاحظات</span><span id="findingCount">0</span></div><div id="findings" class="findings"></div>
+          <div class="section-label"><span>تعليقات وتوثيق</span><span id="docScore">0/100</span></div><div id="commentInsights" class="insight-card"></div>
+        </div>
+      </div>
+    </section>
+    <footer><span>AI Code Reviewer</span><span>تحليل ساكن يساعدك — ولا يستبدل الاختبارات.</span><a href="/docs" target="_blank">API Docs ↗</a></footer>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
