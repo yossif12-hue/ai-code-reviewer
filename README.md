@@ -20,6 +20,7 @@ AI Code Reviewer is a practical static code analysis tool that helps developers 
 - Quality checks for long lines, debug logs, broad exception handling, TODO/FIXME notes, and large functions.
 - Comment and documentation insights for `#`, `//`, `/* */`, and `--` comments.
 - Quality score from 0 to 100.
+- Input validation rejects empty, plain-text, and incomplete snippets with finding `GEN000` and score `0` instead of reporting them as perfect code.
 - Clear findings with category, severity, line number, explanation, and suggested fix.
 - FastAPI backend with OpenAPI documentation.
 - Automated tests, fuzz tests, boundary tests, load tests, and real screenshots.
@@ -106,6 +107,8 @@ python scripts/stress_test.py --requests 100 --concurrency 10
 ```
 
 The project has been tested with unit tests, API tests, heavy code fixtures, fuzzing, Unicode input, boundary sizes, concurrent requests, and post-load health checks. The full report is available in [TEST_REPORT.md](TEST_REPORT.md).
+
+If the submitted content is an Arabic sentence, ordinary prose, a lone word such as `hello`, or another snippet that does not resemble the selected language, the analyzer reports `GEN000` and score `0`. Valid snippets such as `print("hello")`, assignments, functions, and SQL statements remain analyzable.
 
 ## Docker
 

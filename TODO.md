@@ -6,6 +6,8 @@
   - Acceptance: Python, JavaScript, TypeScript, Java, C/C++, C#, Go, Rust, PHP, Ruby, Kotlin, Swift, Bash, and SQL are available through the API and interface.
 - [x] Detect and classify code problems.
   - Acceptance: Syntax, security, quality, dynamic SQL, embedded secrets, eval/exec, debug logs, delimiters, TODO/FIXME, and Python-specific AST rules were tested.
+- [x] Reject non-code input instead of reporting a perfect score.
+  - Acceptance: Arabic prose, ordinary sentences, lone words, and incomplete snippets produce `GEN000` with score `0`; valid snippets remain analyzable.
 - [x] Provide understandable improvement suggestions.
   - Acceptance: Every finding includes a reason and suggested fix, with a clear note that static analysis does not replace tests or compilers.
 - [x] Analyze comments and documentation with lightweight NLP.

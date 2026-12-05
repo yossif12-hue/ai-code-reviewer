@@ -1,5 +1,12 @@
 # Final and Intensive Test Report
 
+## Input validation regression pass
+
+The previous false-positive behavior was fixed: plain text, Arabic prose, lone words such as `hello`, and generic-language prose are now rejected with `GEN000`, an explicit non-code explanation, and score `0`. Valid snippets such as `print('hello')`, assignments, functions, and SQL statements are still accepted. The new regression tests cover these cases.
+
+- Automated tests: **16 passed**.
+- Direct API checks: Arabic prose and `hello` returned score `0`; valid Python and SQL snippets remained analyzable.
+
 ## Heavy regression pass
 
 The project was tested with two realistic service-style fixtures: `samples/complex_review.py` and `samples/complex_review.js`. They include multiple functions, database access, JSON handling, embedded secrets, dynamic SQL, `eval`, debug logs, TODO/FIXME comments, and nested exception handling.
@@ -10,7 +17,7 @@ After the fix:
 
 - `complex_review.py`: 5 findings, including `SEC001`, `SEC004`, `SEC005`, and `QLT004`.
 - `complex_review.js`: 5 findings, including `GEN003`, `GEN005`, `GEN006`, and `GEN007`.
-- Automated tests: **12 passed**.
+- Automated tests in the earlier heavy pass: **12 passed**; the complete suite now has **16 passed** including input-validation regressions.
 - Python compilation and JavaScript syntax checks: passed.
 - Empty input, unsupported language, and oversized input: correctly return HTTP 422.
 - 300 concurrent requests: **300 successful, 0 failed**.
@@ -22,7 +29,7 @@ The `scripts/intensive_test.py` tool tests all 15 supported languages, empty and
 
 A deeper run sent 1,020 requests: 1,000 random payloads up to 10,000 characters and 20 payloads close to the maximum input size. The result was **1,020/1,020 expected responses, 0 unexpected failures, about 163 requests per second, P50 229ms, P95 857ms, and a maximum latency of 985ms**.
 
-After the load tests, `/api/health`, `/api/languages`, the home page, and `/docs` continued to return HTTP 200.
+After the load tests, `/api/health`, `/api/languages`, the home page, and `/docs` continued to return HTTP 200. The final 500-request/50-concurrency run completed with **500 successful and 0 failed**, at about **373 requests per second**.
 
 ## Final real-source analysis and screenshots
 
